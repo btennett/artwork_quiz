@@ -489,7 +489,7 @@ function finish() {
     return `<li><span class="mark ${a.ok ? "ok" : "no"}" aria-label="${a.ok ? "correct" : "wrong"}">${a.ok ? "✓" : "✗"}</span>` +
       (pic ? `<img class="thumb" src="${esc(pic.src)}" alt="${esc(a.x.w.title)}">` : `<span></span>`) +
       `<span class="ans">${a.ok ? `<b>${esc(a.x.answer)}</b>` : `You said ${esc(a.value)} · answer: <b>${esc(a.x.answer)}</b>`}` +
-      `${a.x.kind === "artist" ? ` (${esc(a.x.w.title)})` : ""}</span></li>`;
+      `${a.x.kind === "artist" ? ` (${esc(a.x.w.title)})` : a.x.w.artist ? ` (${esc(a.x.w.artist)})` : ""}</span></li>`;
   }).join("");
   $("shareBtn").textContent = "Share score";
   const b = $("mainBtn"); b.disabled = false; b.textContent = "Play again ↻"; b.focus({ preventScroll: true });
