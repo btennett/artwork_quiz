@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Famous Art Quiz</title>
+
+<meta name="description" content="12 multiple-choice questions: name the famous artwork from the picture. Every game is different.">
+<meta name="theme-color" content="#7A2E3A">
+
+<!-- Link previews (WhatsApp, iMessage, Facebook, Slack, X…)
+     Set for https://btennett.github.io/artwork_quiz/  — change og:url and the image addresses
+     if you host this at a different address.
+     og:image MUST be a full https:// address or WhatsApp won't show it.
+     Upload preview.png (1200×630), icon-512.png, apple-touch-icon.png and favicon-32.png alongside this file. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Famous Art Quiz">
+<meta property="og:title" content="Famous Art Quiz">
+<meta property="og:description" content="12 multiple-choice questions: name the famous artwork from the picture. Every game is different.">
+<meta property="og:url" content="https://btennett.github.io/artwork_quiz/">
+<meta property="og:image" content="https://btennett.github.io/artwork_quiz/preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Famous Art Quiz: a famous painting with five titles, the correct one ticked.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Famous Art Quiz">
+<meta name="twitter:description" content="12 multiple-choice questions: name the famous artwork from the picture. Every game is different.">
+<meta name="twitter:image" content="https://btennett.github.io/artwork_quiz/preview.png">
+
+<!-- Browser tab and home-screen icons -->
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<!-- Pictures are looked up on Wikipedia and loaded from Wikimedia -->
+<link rel="preconnect" href="https://en.wikipedia.org">
+<link rel="preconnect" href="https://upload.wikimedia.org">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+body{margin:0;font:14px/1.4 system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+:root{
+  --bg:#F1EDE6; --surface:#FFFFFF; --ink:#211A17; --muted:#6B605A; --line:#DDD4CA;
+  --accent:#7A2E3A; --good:#1D7448; --bad:#B0281F; --good-soft:#E2F1E8; --bad-soft:#FAE6E3;
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-head:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#15120F; --surface:#201B18; --ink:#EDE6E0; --muted:#A79C94; --line:#352D28;
+  --accent:#E49AA6; --good:#4CC48A; --bad:#F27C70; --good-soft:#163024; --bad-soft:#3A1E1C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15120F; --surface:#201B18; --ink:#EDE6E0; --muted:#A79C94; --line:#352D28;
+  --accent:#E49AA6; --good:#4CC48A; --bad:#F27C70; --good-soft:#163024; --bad-soft:#3A1E1C; color-scheme:dark}
+
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-display);-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit}
+.app{height:100%;height:100dvh;max-width:560px;margin:0 auto;display:grid;grid-template-rows:auto 1fr auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+.top{padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:8px;display:flex;flex-direction:column;gap:9px}
+.top-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.brand{font-weight:800;font-size:1.15rem;letter-spacing:-.01em;margin:0}
+.brand em{font-style:normal;color:var(--accent)}
+.score{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.score b{color:var(--ink);font-size:1rem}
+.dots{display:grid;gap:5px;list-style:none;margin:0;padding:0}
+.dots li{height:6px;border-radius:3px;background:var(--line)}
+.dots li.now{background:var(--accent)} .dots li.ok{background:var(--good)} .dots li.no{background:var(--bad)}
+
+.stage{overflow-y:auto;min-height:0;padding-block:4px 10px;overscroll-behavior:contain}
+.card{display:flex;flex-direction:column;gap:9px}
+.meta{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.question{font-family:var(--f-head);font-weight:600;font-size:clamp(1.15rem,4.8vw,1.45rem);line-height:1.3;margin:0;text-wrap:balance}
+
+.photo-box{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px}
+.photo{display:block;width:100%;height:clamp(110px,calc(100vh - 490px),300px);height:clamp(110px,calc(100svh - 490px),300px);object-fit:contain;border-radius:9px;background:var(--surface)}
+.photo-msg{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-mono);font-size:.8rem;color:var(--muted);text-align:center;padding:0 16px}
+.review .thumb{width:52px;height:40px;object-fit:cover;border-radius:6px;background:var(--bg);vertical-align:middle}
+.options{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.opt{width:100%;min-height:44px;display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:12px;
+  text-align:left;padding:5px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);
+  font-size:1rem;font-weight:500;cursor:pointer;transition:border-color .15s,background .15s,transform .08s}
+.opt:active{transform:scale(.985)}
+.opt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (hover:hover){.opt:not([disabled]):hover{border-color:var(--accent)}}
+.opt .key{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-family:var(--f-mono);font-size:.85rem;
+  background:var(--bg);color:var(--muted)}
+.opt .txt{min-width:0;line-height:1.3}
+.opt .res{font-weight:800;font-size:1.05rem}
+.opt[disabled]{cursor:default}
+.opt.correct{border-color:var(--good);background:var(--good-soft)}
+.opt.correct .key{background:var(--good);color:var(--surface)}
+.opt.correct .res{color:var(--good)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .key{background:var(--bad);color:var(--surface)}
+.opt.wrong .res{color:var(--bad)}
+.opt.faded{opacity:.5}
+
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.fact .verdict{font-weight:800;font-size:1.05rem;margin:0}
+.fact .verdict.ok{color:var(--good)} .fact .verdict.no{color:var(--bad)}
+.fact .by{margin:0;font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+.fact p{margin:0;font-family:var(--f-head);font-size:1rem;line-height:1.55}
+.fact .credit{font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+.fact .credit a{color:inherit}
+
+.over{display:flex;flex-direction:column;gap:16px}
+.final{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;gap:6px}
+.final .big{font-weight:800;font-size:3.2rem;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:0}
+.final p{margin:0}
+.final .best{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+.row{display:flex;gap:8px}
+.ghost{flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;cursor:pointer}
+.ghost:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (hover:hover){.ghost:hover{border-color:var(--accent)}}
+.review-title{font-size:.8rem;font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:6px 0 0;font-weight:500}
+.review{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.review li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:auto 52px 1fr;align-items:center;gap:12px}
+.review .mark{font-weight:800;font-size:1.05rem;line-height:1.3}
+.review .mark.ok{color:var(--good)} .review .mark.no{color:var(--bad)}
+.review .ans{font-size:.9rem;color:var(--muted)}
+.review .ans b{color:var(--ink);font-weight:600}
+
+.actions{padding-top:8px;padding-bottom:max(6px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
+.btn{width:100%;border:none;border-radius:12px;min-height:50px;font-weight:700;font-size:1.1rem;cursor:pointer;
+  background:var(--accent);color:var(--surface);transition:transform .08s,opacity .15s}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn[disabled]{background:var(--line);color:var(--muted);cursor:default;transform:none}
+.foot{font-family:var(--f-mono);font-size:.62rem;color:var(--muted);text-align:center;margin:5px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foot a{color:inherit}
+.error{background:var(--bad-soft);border:1px solid var(--bad);border-radius:12px;padding:14px 16px;font-size:.92rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.fact{animation:rise .25s ease-out}@keyframes rise{from{transform:translateY(6px);opacity:.4}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<!--
+================================================================
+  QUIZ CONTENT — edit only this block to make a new version.
+  ----------------------------------------------------------------
+  settings.questionsPerGame   : how many questions each game draws
+  settings.optionsPerQuestion : choices shown per question (3 to 6; 5 fits best on a phone)
+  settings.artistQuestionShare: share of questions that ask "Who created this?"
+                                instead of the title (0 to 1; 0.4 = about 4 in 10).
+                                Works whose artist starts with "Unknown", "After"
+                                or "Attributed" are always asked by title.
+  works[] : one object per artwork
+    title  : the name shown as an answer choice
+    artist : shown with the date after answering
+    year   : shown after answering
+    group  : wrong answers are drawn first from other works by the same artist,
+             then from the same group, so the choices are plausible
+             (5+ per group works best)
+    wiki   : the title of the artwork's English Wikipedia article. The quiz
+             shows that article's main picture, so no image files are needed.
+    photo  : (optional) a Wikimedia Commons file name, without "File:",
+             to use a specific picture instead of the Wikipedia one
+    fact   : one or two sentences shown after answering (optional)
+  Everything here is public domain: artists who died long ago, or ancient
+  works. Pictures of sculptures are photos credited to their photographers
+  via the link shown after answering.
+================================================================
+-->
+<script type="application/json" id="quiz-data">
+{
+ "title": "Famous Art Quiz",
+ "version": "1.1 · December 2026",
+ "settings": {
+  "questionsPerGame": 12,
+  "optionsPerQuestion": 5,
+  "artistQuestionShare": 0.4
+ },
+ "works": [
+  {"title": "Mona Lisa", "artist": "Leonardo da Vinci", "year": "c. 1503–1519", "group": "Italian Renaissance", "wiki": "Mona Lisa", "fact": "Stolen from the Louvre in 1911, it was missing for more than two years before turning up in Florence."},
+  {"title": "The Last Supper", "artist": "Leonardo da Vinci", "year": "c. 1495–1498", "group": "Italian Renaissance", "wiki": "The Last Supper (Leonardo)", "fact": "Painted on a wall of a monastery dining hall in Milan. Leonardo tried an experimental technique on dry plaster, and the paint began flaking within decades."},
+  {"title": "The Birth of Venus", "artist": "Sandro Botticelli", "year": "c. 1484–1486", "group": "Italian Renaissance", "wiki": "The Birth of Venus", "fact": "The goddess Venus arrives at the shore on a giant scallop shell. It hangs in the Uffizi Gallery in Florence."},
+  {"title": "Primavera", "artist": "Sandro Botticelli", "year": "c. 1480", "group": "Italian Renaissance", "wiki": "Primavera (Botticelli)", "fact": "'Primavera' is Italian for 'spring'. Botanists have identified hundreds of different plants in its meadow."},
+  {"title": "The Creation of Adam", "artist": "Michelangelo", "year": "c. 1508–1512", "group": "Italian Renaissance", "wiki": "The Creation of Adam", "fact": "Part of the Sistine Chapel ceiling in Vatican City. The almost-touching fingers of God and Adam are among the most copied images in art."},
+  {"title": "The School of Athens", "artist": "Raphael", "year": "1509–1511", "group": "Italian Renaissance", "wiki": "The School of Athens", "fact": "A fresco in the Vatican's Apostolic Palace. The philosophers Plato and Aristotle stand together at its centre."},
+  {"title": "The Tempest", "artist": "Giorgione", "year": "c. 1506–1508", "group": "Italian Renaissance", "wiki": "The Tempest (Giorgione)", "fact": "Nobody knows for sure what it shows. Scholars have proposed everything from the Flight into Egypt to Adam and Eve. Gallerie dell'Accademia, Venice."},
+  {"title": "Sacred and Profane Love", "artist": "Titian", "year": "c. 1514", "group": "Italian Renaissance", "wiki": "Sacred and Profane Love", "fact": "The title probably isn't Titian's: it first turns up in an inventory from 1693. Galleria Borghese, Rome."},
+
+  {"title": "Arnolfini Portrait", "artist": "Jan van Eyck", "year": "1434", "group": "Northern Renaissance", "wiki": "Arnolfini Portrait", "fact": "Look closely at the round mirror on the back wall: it reflects two more people standing in the doorway. National Gallery, London."},
+  {"title": "The Garden of Earthly Delights", "artist": "Hieronymus Bosch", "year": "c. 1490–1510", "group": "Northern Renaissance", "wiki": "The Garden of Earthly Delights", "fact": "A triptych, painted on three hinged panels, crowded with strange creatures and dreamlike scenes. It's in the Prado in Madrid."},
+  {"title": "The Hunters in the Snow", "artist": "Pieter Bruegel the Elder", "year": "1565", "group": "Northern Renaissance", "wiki": "The Hunters in the Snow", "fact": "One of a series Bruegel painted showing different times of the year. Kunsthistorisches Museum, Vienna."},
+  {"title": "The Tower of Babel", "artist": "Pieter Bruegel the Elder", "year": "1563", "group": "Northern Renaissance", "wiki": "The Tower of Babel (Bruegel)", "fact": "Bruegel painted the biblical tower more than once; the two surviving versions are in Vienna and Rotterdam."},
+  {"title": "The Ambassadors", "artist": "Hans Holbein the Younger", "year": "1533", "group": "Northern Renaissance", "wiki": "The Ambassadors (Holbein)", "fact": "The odd shape slanting across the floor is a stretched skull. It only looks right when viewed from the side."},
+
+  {"title": "Girl with a Pearl Earring", "artist": "Johannes Vermeer", "year": "c. 1665", "group": "Baroque", "wiki": "Girl with a Pearl Earring", "fact": "Not a portrait of a real sitter but a 'tronie', a Dutch study of a face or character. Mauritshuis, The Hague."},
+  {"title": "The Milkmaid", "artist": "Johannes Vermeer", "year": "c. 1658", "group": "Baroque", "wiki": "The Milkmaid (Vermeer)", "fact": "A kitchen maid carefully pours milk. It's one of the best-known works in the Rijksmuseum, Amsterdam."},
+  {"title": "The Night Watch", "artist": "Rembrandt", "year": "1642", "group": "Baroque", "wiki": "The Night Watch", "fact": "It isn't actually a night scene. Layers of darkened varnish made it look like one, which gave it its nickname."},
+  {"title": "Las Meninas", "artist": "Diego Velázquez", "year": "1656", "group": "Baroque", "wiki": "Las Meninas", "fact": "Velázquez painted himself at his easel on the left, and the king and queen of Spain appear in the mirror at the back."},
+  {"title": "The Calling of Saint Matthew", "artist": "Caravaggio", "year": "1599–1600", "group": "Baroque", "wiki": "The Calling of Saint Matthew", "fact": "It still hangs in the church it was painted for, San Luigi dei Francesi in Rome."},
+  {"title": "View of Delft", "artist": "Johannes Vermeer", "year": "c. 1660–1661", "group": "Baroque", "wiki": "View of Delft", "fact": "Vermeer's home town seen across the water. The novelist Marcel Proust admired it enormously."},
+  {"title": "The Art of Painting", "artist": "Johannes Vermeer", "year": "c. 1666–1668", "group": "Baroque", "wiki": "The Art of Painting", "fact": "Vermeer never sold it. Centuries later Hitler bought it, and it was recovered from an Austrian salt mine in 1945. Kunsthistorisches Museum, Vienna."},
+  {"title": "The Anatomy Lesson of Dr. Nicolaes Tulp", "artist": "Rembrandt", "year": "1632", "group": "Baroque", "wiki": "The Anatomy Lesson of Dr. Nicolaes Tulp", "fact": "Rembrandt was only 26 when he got the commission. Mauritshuis, The Hague."},
+
+  {"title": "The Embarkation for Cythera", "artist": "Jean-Antoine Watteau", "year": "1717", "group": "Rococo & Neoclassicism", "wiki": "The Embarkation for Cythera", "fact": "Watteau's entry piece for the French Royal Academy of Painting and Sculpture. Louvre, Paris."},
+  {"title": "The Swing", "artist": "Jean-Honoré Fragonard", "year": "c. 1767–1768", "group": "Rococo & Neoclassicism", "wiki": "The Swing (Fragonard)", "fact": "Its original French title translates as 'The Happy Accidents of the Swing'. Wallace Collection, London."},
+  {"title": "Mr and Mrs Andrews", "artist": "Thomas Gainsborough", "year": "c. 1750", "group": "Rococo & Neoclassicism", "wiki": "Mr and Mrs Andrews", "fact": "A patch on Mrs Andrews' lap was left unpainted, and nobody knows what was meant to go there. National Gallery, London."},
+  {"title": "Oath of the Horatii", "artist": "Jacques-Louis David", "year": "1784", "group": "Rococo & Neoclassicism", "wiki": "Oath of the Horatii", "fact": "Three Roman brothers swear on swords held out by their father before a duel to settle a war. Louvre, Paris."},
+  {"title": "The Death of Marat", "artist": "Jacques-Louis David", "year": "1793", "group": "Rococo & Neoclassicism", "wiki": "The Death of Marat", "fact": "David painted his murdered friend, the revolutionary Jean-Paul Marat, in the year of his death. Royal Museums of Fine Arts of Belgium, Brussels."},
+
+  {"title": "Wanderer above the Sea of Fog", "artist": "Caspar David Friedrich", "year": "c. 1818", "group": "Romanticism", "wiki": "Wanderer above the Sea of Fog", "fact": "A lone figure seen from behind, looking out over the mist: an emblem of the Romantic movement. Hamburger Kunsthalle."},
+  {"title": "Liberty Leading the People", "artist": "Eugène Delacroix", "year": "1830", "group": "Romanticism", "wiki": "Liberty Leading the People", "fact": "Painted to commemorate the July Revolution of 1830 in Paris. It hangs in the Louvre."},
+  {"title": "The Raft of the Medusa", "artist": "Théodore Géricault", "year": "1818–1819", "group": "Romanticism", "wiki": "The Raft of the Medusa", "fact": "Based on a real disaster: the wreck of the French navy ship Méduse in 1816, whose survivors drifted for days on a raft."},
+  {"title": "The Hay Wain", "artist": "John Constable", "year": "1821", "group": "Romanticism", "wiki": "The Hay Wain", "fact": "A horse-drawn cart crosses the River Stour on the Suffolk–Essex border. National Gallery, London."},
+  {"title": "The Fighting Temeraire", "artist": "J. M. W. Turner", "year": "1839", "group": "Romanticism", "wiki": "The Fighting Temeraire", "fact": "A warship that fought at Trafalgar is towed away to be broken up. It was voted Britain's greatest painting in a 2005 BBC Radio 4 poll."},
+  {"title": "Rain, Steam and Speed", "artist": "J. M. W. Turner", "year": "1844", "group": "Romanticism", "wiki": "Rain, Steam and Speed – The Great Western Railway", "fact": "A steam train races across a bridge over the Thames at Maidenhead, on the new Great Western Railway."},
+  {"title": "The Third of May 1808", "artist": "Francisco Goya", "year": "1814", "group": "Romanticism", "wiki": "The Third of May 1808", "fact": "It has a companion piece of the same size, The Second of May 1808. Both are in the Prado, Madrid."},
+
+  {"title": "The Gleaners", "artist": "Jean-François Millet", "year": "1857", "group": "Realism & Pre-Raphaelites", "wiki": "The Gleaners", "fact": "Three peasant women gather the grain left behind after the harvest. Musée d'Orsay, Paris."},
+  {"title": "The Angelus", "artist": "Jean-François Millet", "year": "1857–1859", "group": "Realism & Pre-Raphaelites", "wiki": "The Angelus (painting)", "fact": "Two farm workers stop to pray when the church bell rings. Salvador Dalí was famously obsessed with it."},
+  {"title": "Whistler's Mother", "artist": "James McNeill Whistler", "year": "1871", "group": "Realism & Pre-Raphaelites", "wiki": "Whistler's Mother", "fact": "Its real title is 'Arrangement in Grey and Black No. 1'."},
+  {"title": "Ophelia", "artist": "John Everett Millais", "year": "1851–1852", "group": "Realism & Pre-Raphaelites", "wiki": "Ophelia (painting)", "photo": "John Everett Millais - Ophelia - Google Art Project.jpg", "fact": "Shows Ophelia from Shakespeare's Hamlet. The model, Elizabeth Siddal, posed lying in a bath of water. Tate Britain."},
+  {"title": "The Lady of Shalott", "artist": "John William Waterhouse", "year": "1888", "group": "Realism & Pre-Raphaelites", "wiki": "The Lady of Shalott (painting)", "fact": "Based on Alfred, Lord Tennyson's poem. Waterhouse painted the Lady of Shalott more than once. Tate Britain."},
+
+  {"title": "Impression, Sunrise", "artist": "Claude Monet", "year": "1872", "group": "Impressionism", "wiki": "Impression, Sunrise", "fact": "A critic used its title to mock the painters in the 1874 exhibition, and the name 'Impressionism' stuck."},
+  {"title": "Woman with a Parasol", "artist": "Claude Monet", "year": "1875", "group": "Impressionism", "wiki": "Woman with a Parasol – Madame Monet and Her Son", "fact": "Monet's wife Camille and their son Jean, painted outdoors on a breezy summer day. National Gallery of Art, Washington, D.C."},
+  {"title": "Bal du moulin de la Galette", "artist": "Pierre-Auguste Renoir", "year": "1876", "group": "Impressionism", "wiki": "Bal du moulin de la Galette", "fact": "A Sunday afternoon dance in the open air in Montmartre, Paris. Musée d'Orsay."},
+  {"title": "Luncheon of the Boating Party", "artist": "Pierre-Auguste Renoir", "year": "1881", "group": "Impressionism", "wiki": "Luncheon of the Boating Party", "fact": "Renoir's friends relax on a restaurant balcony beside the Seine. Phillips Collection, Washington, D.C."},
+  {"title": "A Bar at the Folies-Bergère", "artist": "Édouard Manet", "year": "1882", "group": "Impressionism", "wiki": "A Bar at the Folies-Bergère", "fact": "Manet's last major painting. The mirror behind the barmaid shows the crowded music hall. Courtauld Gallery, London."},
+  {"title": "Paris Street; Rainy Day", "artist": "Gustave Caillebotte", "year": "1877", "group": "Impressionism", "wiki": "Paris Street; Rainy Day", "fact": "Umbrellas on a wet Paris crossroads, in the city newly rebuilt with wide boulevards. Art Institute of Chicago."},
+  {"title": "L'Absinthe", "artist": "Edgar Degas", "year": "1875–1876", "group": "Impressionism", "wiki": "L'Absinthe", "fact": "The models were the actress Ellen Andrée and the artist Marcellin Desboutin. Musée d'Orsay, Paris."},
+
+  {"title": "The Starry Night", "artist": "Vincent van Gogh", "year": "1889", "group": "Post-Impressionism", "wiki": "The Starry Night", "fact": "Painted at the asylum in Saint-Rémy-de-Provence, based on the view from his window. Museum of Modern Art, New York."},
+  {"title": "Sunflowers", "artist": "Vincent van Gogh", "year": "1888–1889", "group": "Post-Impressionism", "wiki": "Sunflowers (Van Gogh series)", "fact": "Van Gogh painted the series in Arles, partly to decorate the room for his friend Paul Gauguin."},
+  {"title": "Café Terrace at Night", "artist": "Vincent van Gogh", "year": "1888", "group": "Post-Impressionism", "wiki": "Café Terrace at Night", "fact": "A café in Arles under a starry sky, painted on the spot at night. Kröller-Müller Museum, Netherlands."},
+  {"title": "A Sunday on La Grande Jatte", "artist": "Georges Seurat", "year": "1884–1886", "group": "Post-Impressionism", "wiki": "A Sunday Afternoon on the Island of La Grande Jatte", "fact": "Made from countless tiny dots of colour, a technique called pointillism. Art Institute of Chicago."},
+  {"title": "The Card Players", "artist": "Paul Cézanne", "year": "early 1890s", "group": "Post-Impressionism", "wiki": "The Card Players", "fact": "Cézanne painted five versions. One was reportedly sold in 2011 to the royal family of Qatar for over $250 million."},
+  {"title": "Vision after the Sermon", "artist": "Paul Gauguin", "year": "1888", "group": "Post-Impressionism", "wiki": "Vision after the Sermon", "fact": "Breton women imagine Jacob wrestling the angel on a field of flat red. Scottish National Gallery, Edinburgh."},
+  {"title": "At the Moulin Rouge", "artist": "Henri de Toulouse-Lautrec", "year": "1892–1895", "group": "Post-Impressionism", "wiki": "At the Moulin Rouge", "fact": "The painter put himself in: the short man in profile at the back. Art Institute of Chicago."},
+
+  {"title": "The Scream", "artist": "Edvard Munch", "year": "1893", "group": "Early modern", "wiki": "The Scream", "fact": "Munch made several versions in paint, pastel and print. A pastel version sold for nearly $120 million in 2012."},
+  {"title": "The Kiss", "artist": "Gustav Klimt", "year": "1907–1908", "group": "Early modern", "wiki": "The Kiss (Klimt)", "fact": "From Klimt's 'Golden Period', it uses real gold leaf. Belvedere, Vienna."},
+  {"title": "Composition VII", "artist": "Wassily Kandinsky", "year": "1913", "group": "Early modern", "wiki": "Composition VII", "fact": "A landmark of early abstract art: no recognisable objects, just colour and shape. Tretyakov Gallery, Moscow."},
+  {"title": "The Sleeping Gypsy", "artist": "Henri Rousseau", "year": "1897", "group": "Early modern", "wiki": "The Sleeping Gypsy", "fact": "Rousseau was self-taught and worked as a toll collector, which earned him the nickname 'Le Douanier' (the customs officer). MoMA, New York."},
+  {"title": "Portrait of Adele Bloch-Bauer I", "artist": "Gustav Klimt", "year": "1907", "group": "Early modern", "wiki": "Portrait of Adele Bloch-Bauer I", "fact": "Stolen by the Nazis, returned to the sitter's niece in 2006, then sold that year for $135 million. Neue Galerie, New York."},
+  {"title": "Isle of the Dead", "artist": "Arnold Böcklin", "year": "1880–1886", "group": "Early modern", "wiki": "Isle of the Dead (painting)", "fact": "Böcklin painted five versions himself, and a sixth was finished in 1901 with his son Carlo."},
+
+  {"title": "The Great Wave off Kanagawa", "artist": "Katsushika Hokusai", "year": "c. 1831", "group": "Japanese prints", "wiki": "The Great Wave off Kanagawa", "fact": "A woodblock print from the series Thirty-six Views of Mount Fuji. Fuji is the small peak in the distance."},
+  {"title": "Fine Wind, Clear Morning", "artist": "Katsushika Hokusai", "year": "c. 1830–1832", "group": "Japanese prints", "wiki": "Fine Wind, Clear Morning", "fact": "Also known as 'Red Fuji'. It comes from the same series as The Great Wave."},
+  {"title": "Plum Park in Kameido", "artist": "Utagawa Hiroshige", "year": "1857", "group": "Japanese prints", "wiki": "Plum Park in Kameido", "fact": "From One Hundred Famous Views of Edo. Van Gogh admired it so much he painted his own copy."},
+  {"title": "Sudden Shower over Shin-Ōhashi Bridge", "artist": "Utagawa Hiroshige", "year": "1857", "group": "Japanese prints", "wiki": "Sudden Shower over Shin-Ōhashi bridge and Atake", "fact": "Also from One Hundred Famous Views of Edo, and another print Van Gogh copied in oils."},
+
+  {"title": "Venus de Milo", "artist": "Unknown Greek sculptor", "year": "c. 150–125 BC", "group": "Sculpture", "wiki": "Venus de Milo", "fact": "Found on the Greek island of Milos in 1820, already missing its arms. It's in the Louvre."},
+  {"title": "David", "artist": "Michelangelo", "year": "1501–1504", "group": "Sculpture", "wiki": "David (Michelangelo)", "fact": "Carved from a single block of marble and more than 5 m (17 ft) tall. Galleria dell'Accademia, Florence."},
+  {"title": "The Thinker", "artist": "Auguste Rodin", "year": "c. 1880 onwards", "group": "Sculpture", "wiki": "The Thinker", "fact": "First designed to sit above Rodin's giant bronze doors, The Gates of Hell. Many bronze casts now stand around the world."},
+  {"title": "Winged Victory of Samothrace", "artist": "Unknown Greek sculptor", "year": "c. 2nd century BC", "group": "Sculpture", "wiki": "Winged Victory of Samothrace", "fact": "Nike, the Greek goddess of victory, landing on the prow of a ship. She stands at the top of a grand staircase in the Louvre."},
+  {"title": "Pietà", "artist": "Michelangelo", "year": "1498–1499", "group": "Sculpture", "wiki": "Pietà (Michelangelo)", "fact": "Mary holds the body of Jesus. It's in St Peter's Basilica, and it's the only work Michelangelo ever signed."},
+  {"title": "Discobolus", "artist": "After Myron", "year": "original c. 460–450 BC", "group": "Sculpture", "wiki": "Discobolus", "fact": "'The Discus Thrower'. The Greek bronze original is lost; we know it from Roman marble copies."},
+  {"title": "Apollo and Daphne", "artist": "Gian Lorenzo Bernini", "year": "1622–1625", "group": "Sculpture", "wiki": "Apollo and Daphne (Bernini)", "fact": "Daphne turns into a laurel tree as Apollo catches her. Galleria Borghese, Rome."},
+  {"title": "Laocoön and His Sons", "artist": "Attributed to Agesander, Athenodoros and Polydorus", "year": "c. 1st century BC–1st century AD", "group": "Sculpture", "wiki": "Laocoön and His Sons", "fact": "Dug up in a vineyard in Rome in 1506. Vatican Museums."},
+  {"title": "The Burghers of Calais", "artist": "Auguste Rodin", "year": "1884–1889", "group": "Sculpture", "wiki": "The Burghers of Calais", "fact": "Marks the surrender of Calais to the English after an 11-month siege in the Hundred Years' War. Twelve original casts exist."}
+ ]
+}
+</script>
+
+<div class="app">
+  <header class="top">
+    <div class="top-row">
+      <h1 class="brand"><em>Famous Art</em> Quiz</h1>
+      <div class="score" id="scoreBox"></div>
+    </div>
+    <ol class="dots" id="dots" aria-hidden="true"></ol>
+  </header>
+
+  <main class="stage" id="stage">
+    <section class="card" id="play">
+      <div class="meta" id="cat"></div>
+      <h2 class="question" id="question"></h2>
+      <div class="photo-box"><img class="photo" id="photo" alt=""><div class="photo-msg" id="photoMsg" hidden></div></div>
+      <ol class="options" id="options"></ol>
+      <div class="fact" id="fact" hidden>
+        <p class="verdict" id="verdict"></p>
+        <p class="by" id="by"></p>
+        <p id="factText"></p>
+        <p class="credit"><a id="credit" href="#" target="_blank" rel="noopener">Image: Wikimedia Commons (author and licence)</a></p>
+      </div>
+    </section>
+
+    <section class="over" id="over" hidden>
+      <div class="final">
+        <p class="big" id="finalScore"></p>
+        <p id="finalMsg"></p>
+        <p class="best" id="best"></p>
+      </div>
+      <div class="row">
+        <button class="ghost" id="shareBtn" type="button">Share score</button>
+      </div>
+      <h2 class="review-title">Your answers</h2>
+      <ol class="review" id="review"></ol>
+    </section>
+  </main>
+
+  <footer class="actions">
+    <button class="btn" id="mainBtn" type="button" disabled>Pick an answer</button>
+    <p class="foot" id="foot"></p>
+  </footer>
+  <div class="sr" aria-live="polite" id="live"></div>
+</div>
+
+<script>
+// ---------- Load and check the content ----------
+const $ = id => document.getElementById(id);
+const KEYS = "ABCDEF";
+let DATA, ITEMS = [], PER = 12, NOPT = 5, ASHARE = 0.4;
+const shuffle = a => { a = [...a]; for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+
+try {
+  DATA = JSON.parse($("quiz-data").textContent);
+  PER = Math.max(1, +(DATA.settings && DATA.settings.questionsPerGame) || 12);
+  NOPT = Math.min(6, Math.max(3, +(DATA.settings && DATA.settings.optionsPerQuestion) || 5));
+  const share = DATA.settings && DATA.settings.artistQuestionShare;
+  ASHARE = share === undefined ? 0.4 : Math.min(1, Math.max(0, +share || 0));
+  (DATA.works || []).forEach((w, n) => {
+    if (!w.title || !(w.wiki || w.photo)) console.warn(`Artwork ${n + 1} skipped: missing title, or both wiki and photo.`);
+    else ITEMS.push(w);
+  });
+} catch (e) {
+  console.error(e);
+}
+
+// ---------- Pictures ----------
+// Each artwork's picture is the main image of its English Wikipedia article,
+// looked up when a round starts (one request for the whole round).
+// A "photo" entry (a Commons file name) overrides the lookup.
+const IMG_W = 1200;
+const PICS = {};   // wiki title -> { src, page }
+const commonsSrc = (file, width) => "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(file) + "?width=" + width;
+const filePage = file => "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(file.replace(/ /g, "_"));
+const wikiPage = t => "https://en.wikipedia.org/wiki/" + encodeURIComponent(t.replace(/ /g, "_"));
+
+function picFor(w) {
+  if (w.photo) return { src: commonsSrc(w.photo, IMG_W), page: filePage(w.photo) };
+  return PICS[w.wiki] || null;
+}
+
+async function lookUpPictures(works) {
+  const need = works.filter(w => !w.photo && !PICS[w.wiki]).map(w => w.wiki);
+  if (!need.length) return;
+  const url = "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1" +
+              "&prop=pageimages&piprop=thumbnail|name&pithumbsize=" + IMG_W + "&titles=" + encodeURIComponent(need.join("|"));
+  try {
+    const q = (await (await fetch(url)).json()).query || {};
+    const follow = t => {
+      (q.normalized || []).forEach(n => { if (n.from === t) t = n.to; });
+      (q.redirects || []).forEach(n => { if (n.from === t) t = n.to; });
+      return t;
+    };
+    need.forEach(t => {
+      const p = (q.pages || []).find(p => p.title === follow(t));
+      if (p && p.thumbnail) PICS[t] = { src: p.thumbnail.source,
+        page: p.pageimage ? "https://en.wikipedia.org/wiki/File:" + encodeURIComponent(p.pageimage) : wikiPage(t) };
+      else console.warn(`No picture found for "${t}". Check the wiki title, or add a "photo".`);
+    });
+  } catch (e) { console.error("Picture lookup failed", e); }
+}
+
+// Build a question. Two kinds:
+//  - "title":  which artwork is this? Wrong answers come first from the same
+//              artist, then the same group, so the titles alone don't give it away.
+//  - "artist": who created this? Wrong answers are other artists, same group first.
+const namedArtist = w => w.artist && !/^(unknown|after|attributed)\b/i.test(w.artist);
+function makeQuestion(w, kind) {
+  const others = ITEMS.filter(o => o.title !== w.title);
+  const pick = (pool, key, exclude) => [...new Set(pool.map(key))].filter(v => v && v !== exclude);
+  if (kind === "artist") {
+    const named = others.filter(namedArtist);
+    const same = shuffle(pick(named.filter(o => o.group === w.group), o => o.artist, w.artist));
+    const rest = shuffle(pick(named.filter(o => o.group !== w.group), o => o.artist, w.artist));
+    const wrong = [...new Set([...same, ...rest])].slice(0, NOPT - 1);
+    return { w, kind, q: "Who created this?", answer: w.artist, options: [w.artist, ...wrong], fact: w.fact };
+  }
+  const byArtist = shuffle(others.filter(o => o.artist === w.artist).map(o => o.title));
+  const same = shuffle(others.filter(o => o.group === w.group && o.artist !== w.artist).map(o => o.title));
+  const rest = shuffle(others.filter(o => o.group !== w.group).map(o => o.title));
+  // Keep at most two same-artist titles, so the group still gets a say.
+  const wrong = [...new Set([...byArtist.slice(0, 2), ...same, ...rest])].slice(0, NOPT - 1);
+  return { w, kind: "title", q: "Which artwork is this?", answer: w.title, options: [w.title, ...wrong], fact: w.fact };
+}
+
+// Decide which works in a round get "Who made this?" questions.
+function makeRound(works) {
+  const can = shuffle(works.filter(namedArtist));
+  const nArtist = Math.round(works.length * ASHARE);
+  const asArtist = new Set(can.slice(0, nArtist));
+  return works.map(w => makeQuestion(w, asArtist.has(w) ? "artist" : "title"));
+}
+
+// ---------- Game ----------
+let round = [], i = 0, score = 0, answers = [], picked = false, loading = false;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+const total = () => round.length;
+
+function header() {
+  const done = !$("over").hidden;
+  $("scoreBox").innerHTML = done ? `Done · Score <b>${score}</b>`
+    : `Q <b>${Math.min(i + 1, total())}</b>/${total()} · Score <b>${score}</b>`;
+  $("dots").style.gridTemplateColumns = `repeat(${total()},1fr)`;
+  $("dots").innerHTML = round.map((_, k) => {
+    const c = k < answers.length ? (answers[k].ok ? "ok" : "no") : (k === i && !done ? "now" : "");
+    return `<li class="${c}"></li>`;
+  }).join("");
+}
+
+// Show the picture, with a message while it loads or if it fails.
+function setPhoto(x) {
+  const img = $("photo"), msg = $("photoMsg"), at = i, pic = picFor(x.w);
+  const fail = "This picture wouldn't load. Pick any answer to move on.";
+  img.onload = () => { if (at === i) msg.hidden = true; };
+  img.onerror = () => { if (at === i) { msg.textContent = fail; msg.hidden = false; } };
+  if (!pic) { img.removeAttribute("src"); msg.textContent = fail; msg.hidden = false; return; }
+  msg.textContent = "Fetching the picture…"; msg.hidden = false;
+  img.src = pic.src;
+}
+
+function show() {
+  const x = round[i];
+  picked = false;
+  x._order = shuffle(x.options);
+  $("cat").textContent = "";
+  setPhoto(x);
+  $("question").textContent = x.q;
+  $("options").innerHTML = x._order.map((o, k) =>
+    `<li><button class="opt" type="button" id="opt-${k}" data-v="${esc(o)}"><span class="key">${KEYS[k]}</span><span class="txt">${esc(o)}</span><span class="res" aria-hidden="true"></span></button></li>`
+  ).join("");
+  $("fact").hidden = true;
+  const b = $("mainBtn"); b.disabled = true; b.textContent = "Pick an answer";
+  $("stage").scrollTop = 0;
+  header();
+}
+
+function choose(value) {
+  if (picked || loading) return;
+  picked = true;
+  const x = round[i], ok = value === x.answer;
+  if (ok) score++;
+  answers.push({ x, value, ok });
+  buzz(ok ? 20 : [30, 40, 30]);
+
+  document.querySelectorAll(".opt").forEach(btn => {
+    const v = btn.dataset.v; btn.disabled = true;
+    if (v === x.answer) { btn.classList.add("correct"); btn.querySelector(".res").textContent = "✓"; }
+    else if (v === value) { btn.classList.add("wrong"); btn.querySelector(".res").textContent = "✗"; }
+    else btn.classList.add("faded");
+  });
+
+  const vd = $("verdict");
+  vd.textContent = ok ? "Correct!" : `Not quite. It's ${x.answer}.`;
+  vd.className = "verdict " + (ok ? "ok" : "no");
+  const by = (x.kind === "artist" ? [x.w.title, x.w.artist, x.w.year] : [x.w.artist, x.w.year]).filter(Boolean).join(" · ");
+  $("by").textContent = by; $("by").hidden = !by;
+  $("factText").textContent = x.fact || "";
+  $("factText").hidden = !x.fact;
+  const pic = picFor(x.w);
+  $("credit").href = pic ? pic.page : wikiPage(x.w.wiki || "");
+  $("fact").hidden = false;
+  $("live").textContent = [vd.textContent, by, x.fact || ""].join(" ");
+
+  const b = $("mainBtn");
+  b.disabled = false;
+  b.textContent = i === total() - 1 ? "See your results →" : "Next question →";
+  b.focus({ preventScroll: true });
+  header();
+  requestAnimationFrame(() => $("fact").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }));
+}
+
+function finish() {
+  $("play").hidden = true; $("over").hidden = false;
+  const n = total(), pct = score / n;
+  $("finalScore").textContent = `${score}/${n}`;
+  $("finalMsg").textContent = pct >= .9 ? "Outstanding. A true connoisseur." : pct >= .7 ? "Great result. You know your galleries." : pct >= .5 ? "Solid effort. Have another go." : "A tough set. Every round is different, so try again.";
+  let best = score;
+  try { const key = "art-best-" + (DATA.version || "1"); best = Math.max(score, +(localStorage.getItem(key) || 0)); localStorage.setItem(key, best); } catch (e) {}
+  $("best").textContent = `Best score on this device: ${best}/${n}`;
+  $("review").innerHTML = answers.map(a => {
+    const pic = picFor(a.x.w);
+    return `<li><span class="mark ${a.ok ? "ok" : "no"}" aria-label="${a.ok ? "correct" : "wrong"}">${a.ok ? "✓" : "✗"}</span>` +
+      (pic ? `<img class="thumb" src="${esc(pic.src)}" alt="${esc(a.x.w.title)}">` : `<span></span>`) +
+      `<span class="ans">${a.ok ? `<b>${esc(a.x.answer)}</b>` : `You said ${esc(a.value)} · answer: <b>${esc(a.x.answer)}</b>`}` +
+      `${a.x.kind === "artist" ? ` (${esc(a.x.w.title)})` : ""}</span></li>`;
+  }).join("");
+  $("shareBtn").textContent = "Share score";
+  const b = $("mainBtn"); b.disabled = false; b.textContent = "Play again ↻"; b.focus({ preventScroll: true });
+  $("stage").scrollTop = 0;
+  header();
+}
+
+async function start() {
+  if (loading) return;
+  loading = true;
+  round = makeRound(shuffle(ITEMS).slice(0, Math.min(PER, ITEMS.length)));
+  i = 0; score = 0; answers = [];
+  $("over").hidden = true; $("play").hidden = false;
+  const b = $("mainBtn"); b.disabled = true; b.textContent = "Loading…";
+  $("options").innerHTML = ""; $("fact").hidden = true; $("question").textContent = "";
+  $("photo").removeAttribute("src"); $("photoMsg").textContent = "Fetching the pictures…"; $("photoMsg").hidden = false;
+  header();
+  await lookUpPictures(round.map(x => x.w));
+  loading = false;
+  round.slice(1).forEach(x => { const p = picFor(x.w); if (p) new Image().src = p.src; });   // preload the rest of the round
+  show();
+}
+
+// Share the score with the phone's share sheet, or copy it if that isn't available.
+async function share() {
+  const text = `I scored ${score}/${total()} on the Famous Art Quiz.`;
+  try { if (navigator.share) { await navigator.share({ text }); return; } }
+  catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); $("shareBtn").textContent = "Copied ✓"; }
+  catch (e) { $("shareBtn").textContent = "Couldn't share"; }
+}
+
+$("shareBtn").addEventListener("click", share);
+$("options").addEventListener("click", e => { const b = e.target.closest(".opt"); if (b) choose(b.dataset.v); });
+$("mainBtn").addEventListener("click", () => {
+  if (loading) return;
+  if (!$("over").hidden) start();
+  else if (picked) { if (i < total() - 1) { i++; show(); } else finish(); }
+});
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "A" || loading) return;
+  const k = e.key.toUpperCase(), idx = KEYS.indexOf(k);
+  if (!picked && $("over").hidden && idx > -1 && idx < (round[i]?._order?.length || 0) && k.length === 1) { e.preventDefault(); choose(round[i]._order[idx]); }
+  else if (e.key === "Enter" && !$("mainBtn").disabled && document.activeElement !== $("mainBtn") && !(document.activeElement && document.activeElement.closest(".ghost"))) { e.preventDefault(); $("mainBtn").click(); }
+});
+
+if (ITEMS.length >= 5) {
+  $("foot").textContent = `${ITEMS.length} artworks · images: Wikipedia & Wikimedia Commons · v${(DATA.version || "1").split(" ")[0]}`;
+  start();
+} else {
+  $("play").innerHTML = `<div class="error">The quiz content couldn't be loaded. Check the quiz-data block for a JSON typo, such as a missing comma or quote.</div>`;
+  $("mainBtn").textContent = "No questions loaded";
+}
+</script>
+</body>
+</html>
